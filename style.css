@@ -9,7 +9,7 @@ body, html {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background-color: #05050a; /* Dark background before canvas loads */
+    background-color: #b8ddf0; /* Warm morning sky blue fallback */
     font-family: 'Outfit', sans-serif;
 }
 
@@ -18,14 +18,14 @@ body, html {
     height: 100%;
 }
 
-/* Glassmorphic Panel styling */
+/* Glassmorphic Panel - Morning Light theme */
 .glass-panel {
-    background: rgba(15, 20, 30, 0.65);
+    background: rgba(255, 248, 235, 0.65); /* Warm creamy white */
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 200, 100, 0.35); /* Warm golden border */
     border-radius: 16px;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+    box-shadow: 0 8px 32px 0 rgba(180, 120, 40, 0.18);
 }
 
 /* HUD Position in the center bottom of screen */
@@ -39,7 +39,7 @@ body, html {
     gap: 28px;
     padding: 16px 36px;
     z-index: 10;
-    pointer-events: none; /* Let mouse clicks pass through to Three.js scene */
+    pointer-events: none;
 }
 
 .hud-item {
@@ -51,7 +51,7 @@ body, html {
 
 /* Divider lines between HUD columns */
 .hud-item:not(:first-child) {
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 1px solid rgba(200, 140, 40, 0.25);
     padding-left: 28px;
 }
 
@@ -60,7 +60,7 @@ body, html {
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 2px;
-    color: #8b949e;
+    color: #8a6a2a; /* Warm bronze label */
     margin-bottom: 8px;
 }
 
@@ -74,25 +74,25 @@ body, html {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 26px;
     font-weight: 700;
-    color: #ffffff;
+    color: #2c1e0f; /* Deep warm brown */
     line-height: 1.1;
 }
 
 .unit {
     font-size: 10px;
     font-weight: 600;
-    color: #8b949e;
+    color: #8a6a2a;
 }
 
 /* Active status colors */
 #hud-gear {
-    color: #ff9f1c; /* Amber orange */
-    text-shadow: 0 0 10px rgba(255, 159, 28, 0.4);
+    color: #d44000; /* Bright morning orange-red */
+    text-shadow: 0 0 10px rgba(212, 64, 0, 0.3);
 }
 
 #hud-camera {
-    color: #00d2ff; /* Sky blue */
-    text-shadow: 0 0 10px rgba(0, 210, 255, 0.4);
+    color: #1a6fa8; /* Morning sky blue */
+    text-shadow: 0 0 10px rgba(26, 111, 168, 0.3);
     font-size: 20px;
 }
 
@@ -104,10 +104,10 @@ body, html {
     transform: translateX(-50%);
     width: 320px;
     height: 120px;
-    border: 4px solid #161a24;
-    background: rgba(10, 12, 18, 0.15); /* Keep it empty so WebGL scissors behind it can shine */
+    border: 4px solid #6b5a3e; /* Warm brown mirror casing */
+    background: rgba(255, 248, 230, 0.12);
     border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 10px 30px rgba(120, 80, 20, 0.4);
     z-index: 15;
     pointer-events: none;
     display: flex;

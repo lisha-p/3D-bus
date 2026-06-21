@@ -33,10 +33,10 @@ export class Bus {
         const h = 3.4;
         const l = 12;
 
-        // 1. Lower Body Chassis
+        // 1. Lower Body Chassis (Bright Red)
         const bodyGeo = new THREE.BoxGeometry(w, h * 0.8, l);
         const bodyMat = new THREE.MeshStandardMaterial({
-            color: 0x0f2a5c, // Sleek Navy Blue
+            color: 0xcc1b1b, // Sunkissed Red
             roughness: 0.3,
             metalness: 0.5
         });
@@ -44,7 +44,78 @@ export class Bus {
         body.position.y = (h * 0.8) / 2 + 0.4;
         this.mesh.add(body);
 
-        // 2. Windshield (reflective glass)
+        // 2. Black Trim Roof
+        const roofGeo = new THREE.BoxGeometry(w, 0.2, l);
+        const roofMat = new THREE.MeshStandardMaterial({
+            color: 0x181818, // Matte Black Roof
+            roughness: 0.5
+        });
+        const roof = new THREE.Mesh(roofGeo, roofMat);
+        roof.position.y = h * 0.8 + 0.4 + 0.1; // Sits on top of chassis
+        this.mesh.add(roof);
+
+        // 3. Roof AC Units (2 Grey air cooling units)
+        const acGeo = new THREE.BoxGeometry(1.6, 0.4, 2.2);
+        const acMat = new THREE.MeshStandardMaterial({
+            color: 0xcccccc, // Air conditioner grey casing
+            roughness: 0.4
+        });
+        
+        const acUnitFront = new THREE.Mesh(acGeo, acMat);
+        acUnitFront.position.set(0, h * 0.8 + 0.7, -2.5);
+        this.mesh.add(acUnitFront);
+
+        const acUnitRear = acUnitFront.clone();
+        acUnitRear.position.z = 2.5;
+        this.mesh.add(acUnitRear);
+
+        // 4. Dynamic Canvas Banners (AC slogans on both sides)
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+
+        // Draw glossy black banner backing
+        ctx.fillStyle = '#0f0f12';
+        ctx.fillRect(0, 0, 512, 128);
+
+        // Draw golden/yellow border frame
+        ctx.strokeStyle = '#ff9f1c';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(8, 8, 496, 112);
+
+        // Write driving slogan texts
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('AC TRANSIT EXPRESS', 256, 46);
+
+        ctx.fillStyle = '#ff9f1c';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText('SAFE JOURNEY • RIDE WITH CARE', 256, 88);
+
+        const bannerTexture = new THREE.CanvasTexture(canvas);
+        const bannerMat = new THREE.MeshStandardMaterial({
+            map: bannerTexture,
+            roughness: 0.2
+        });
+
+        const bannerGeo = new THREE.PlaneGeometry(6.0, 1.4);
+        
+        // Left side text banner
+        const leftBanner = new THREE.Mesh(bannerGeo, bannerMat);
+        leftBanner.position.set(-w / 2 - 0.01, h * 0.5, 0);
+        leftBanner.rotation.y = -Math.PI / 2; // outward face
+        this.mesh.add(leftBanner);
+
+        // Right side text banner
+        const rightBanner = new THREE.Mesh(bannerGeo, bannerMat);
+        rightBanner.position.set(w / 2 + 0.01, h * 0.5, 0);
+        rightBanner.rotation.y = Math.PI / 2; // outward face
+        this.mesh.add(rightBanner);
+
+        // 5. Windshield (reflective glass)
         const glassMat = new THREE.MeshStandardMaterial({
             color: 0x0c0c0e,
             roughness: 0.1,

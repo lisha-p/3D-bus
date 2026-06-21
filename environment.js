@@ -19,52 +19,26 @@ export class Environment {
     }
 
     _initSkyAndFog() {
-        // Sky background color
-        this.scene.background = new THREE.Color(0x060814); // Sleek midnight blue
+        // Bright morning sky blue
+        this.scene.background = new THREE.Color(0xaedbf2);
         
-        // Fog to smoothly fade assets in the distance
-        this.scene.fog = new THREE.FogExp2(0x060814, 0.004);
+        // Warm golden morning sun-kissed fog
+        this.scene.fog = new THREE.FogExp2(0xffebd6, 0.0035);
 
-        // Starfield background
-        const starCount = 300;
-        const starGeometry = new THREE.BufferGeometry();
-        const positions = new Float32Array(starCount * 3);
-
-        for (let i = 0; i < starCount; i++) {
-            // Randomly position stars in a dome
-            const radius = 250 + Math.random() * 150;
-            const theta = Math.random() * Math.PI; 
-            const phi = Math.random() * Math.PI * 2;
-
-            positions[i * 3] = radius * Math.sin(theta) * Math.cos(phi);
-            positions[i * 3 + 1] = Math.abs(radius * Math.cos(theta)) + 15; // keep above ground
-            positions[i * 3 + 2] = radius * Math.sin(theta) * Math.sin(phi);
-        }
-
-        starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const starMaterial = new THREE.PointsMaterial({
-            color: 0xffffff,
-            size: 1.2,
-            transparent: true,
-            opacity: 0.8,
-            sizeAttenuation: true
-        });
-
-        this.stars = new THREE.Points(starGeometry, starMaterial);
-        this.scene.add(this.stars);
+        // No star particles are visible in the bright morning, so we omit stars.
     }
 
     _initLighting() {
-        // Ambient room illumination
-        const ambientLight = new THREE.AmbientLight(0x1a2135, 1.2);
+        // Warm bright morning ambient lighting
+        const ambientLight = new THREE.AmbientLight(0xfff3e0, 1.6);
         this.scene.add(ambientLight);
 
-        // Sunlight casting shadows
-        const sunLight = new THREE.DirectionalLight(0xffb27a, 2.5); // Warm gold sunset tone
-        sunLight.position.set(60, 80, -40);
+        // Sunkissing golden morning sunlight casting shadows at a low angle
+        const sunLight = new THREE.DirectionalLight(0xffe6b3, 3.2);
+        sunLight.position.set(70, 35, -45); // low morning sun coordinates
         sunLight.castShadow = true;
         
-        // Optimizing shadows for smooth rendering
+        // Shadow map settings
         sunLight.shadow.mapSize.width = 1024;
         sunLight.shadow.mapSize.height = 1024;
         sunLight.shadow.camera.near = 0.5;
@@ -81,17 +55,17 @@ export class Environment {
     }
 
     _initGrass() {
-        // Giant green ground plane representing grass terrain fields
+        // Bright sunkissed green grass fields
         const grassGeo = new THREE.PlaneGeometry(1200, 1200);
         const grassMat = new THREE.MeshStandardMaterial({
-            color: 0x112316, // Rich dark forest green grass
+            color: 0x5c9646, // Sunkissed warm green
             roughness: 0.9,
-            metalness: 0.1
+            metalness: 0.05
         });
         
         this.grassMesh = new THREE.Mesh(grassGeo, grassMat);
         this.grassMesh.rotation.x = -Math.PI / 2;
-        this.grassMesh.position.y = -0.05; // Slightly below road
+        this.grassMesh.position.y = -0.05;
         this.grassMesh.receiveShadow = true;
         this.scene.add(this.grassMesh);
     }
@@ -105,8 +79,8 @@ export class Environment {
             // 1. Asphalt Road Surface
             const roadGeo = new THREE.PlaneGeometry(roadWidth, this.segmentLength);
             const roadMat = new THREE.MeshStandardMaterial({
-                color: 0x1e2128, // Slate gray
-                roughness: 0.8
+                color: 0x4a4e57, // Warm medium-gray morning asphalt
+                roughness: 0.85
             });
             const road = new THREE.Mesh(roadGeo, roadMat);
             road.rotation.x = -Math.PI / 2;
@@ -179,30 +153,67 @@ export class Environment {
         const treeGroup = new THREE.Group();
         treeGroup.position.set(x, 0, z);
 
-        // 1. Trunk
-        const trunkHeight = 3.5 + Math.random() * 1.5;
-        const trunkGeo = new THREE.CylinderGeometry(0.25, 0.4, trunkHeight, 6);
-        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x422c1d, roughness: 0.9 });
+        // 1. Curved Trunk (simulated with random slight tilt)
+        const trunkHeight = 5.0 + Math.random() * 1.5;
+        const trunkGeo = new THREE.CylinderGeometry(0.18, 0.32, trunkHeight, 6);
+        const trunkMat = new THREE.MeshStandardMaterial({
+            color: 0x5e483a, // Palm wood brown
+            roughness: 0.95
+        });
         const trunk = new THREE.Mesh(trunkGeo, trunkMat);
         trunk.position.y = trunkHeight / 2;
+        trunk.rotation.z = (Math.random() * 0.16 - 0.08); // Tilt slightly left/right
+        trunk.rotation.x = (Math.random() * 0.16 - 0.08); // Tilt slightly front/back
         trunk.castShadow = true;
         trunk.receiveShadow = true;
         treeGroup.add(trunk);
 
-        // 2. Low-Poly Foliage Cones
-        const coneMat = new THREE.MeshStandardMaterial({ color: 0x1a4628, roughness: 0.8 });
-        const sections = 3;
-        const scale = 0.8 + Math.random() * 0.4;
+        // Calculate bent top position of the trunk
+        const topX = -Math.sin(trunk.rotation.z) * (trunkHeight / 2);
+        const topZ = Math.sin(trunk.rotation.x) * (trunkHeight / 2);
+        const topY = trunkHeight * Math.cos(trunk.rotation.z) * Math.cos(trunk.rotation.x);
+
+        // 2. Palm Leaves (7 long narrow boxes radiating outwards and drooped)
+        const leafMat = new THREE.MeshStandardMaterial({
+            color: 0x27743e, // Warm tropical palm green
+            roughness: 0.7
+        });
         
-        for (let s = 0; s < sections; s++) {
-            const coneRadius = (2.0 - s * 0.4) * scale;
-            const coneHeight = (2.2 - s * 0.3) * scale;
-            const coneGeo = new THREE.ConeGeometry(coneRadius, coneHeight, 5);
-            const cone = new THREE.Mesh(coneGeo, coneMat);
-            
-            cone.position.y = trunkHeight + (s * 1.1 * scale) - 0.2;
-            cone.castShadow = true;
-            treeGroup.add(cone);
+        const numLeaves = 7;
+        const leafGeo = new THREE.BoxGeometry(0.24, 0.03, 2.5); // long flat box
+        
+        for (let i = 0; i < numLeaves; i++) {
+            const leafPivot = new THREE.Group();
+            // Position pivot at the tilted top of the trunk
+            leafPivot.position.set(topX, topY, topZ);
+            leafPivot.rotation.y = (i * Math.PI * 2) / numLeaves; // rotate radially
+
+            const leafMesh = new THREE.Mesh(leafGeo, leafMat);
+            leafMesh.position.z = 1.25; // offset outward so it hinges at base
+            leafMesh.rotation.x = -0.28; // droop downwards
+            leafMesh.castShadow = true;
+
+            leafPivot.add(leafMesh);
+            treeGroup.add(leafPivot);
+        }
+
+        // 3. Cluster of Coconuts (3 brown spheres at top joint)
+        const coconutGeo = new THREE.SphereGeometry(0.22, 8, 8);
+        const coconutMat = new THREE.MeshStandardMaterial({
+            color: 0x483a2e, // Dark coconut shell brown
+            roughness: 0.9
+        });
+
+        for (let c = 0; c < 3; c++) {
+            const coconut = new THREE.Mesh(coconutGeo, coconutMat);
+            const angle = (c * Math.PI * 2) / 3;
+            coconut.position.set(
+                topX + Math.sin(angle) * 0.28,
+                topY - 0.18,
+                topZ + Math.cos(angle) * 0.28
+            );
+            coconut.castShadow = true;
+            treeGroup.add(coconut);
         }
 
         return treeGroup;
@@ -235,15 +246,10 @@ export class Environment {
             this.grassMesh.position.z = busZ;
         }
 
-        // 4. Translate Starfield particles
-        if (this.stars) {
-            this.stars.position.z = busZ;
-        }
-
-        // 5. Shift sunlight shadow focus range
+        // 4. Track sun to follow the bus position for correct shadow coverage
         if (this.sunLight) {
-            this.sunLight.position.z = busZ - 50;
-            this.sunLight.target.position.set(0, 0, busZ);
+            this.sunLight.target.position.set(busZ * 0, 0, busZ);
+            this.sunLight.target.updateMatrixWorld();
         }
     }
 }
