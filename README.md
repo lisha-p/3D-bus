@@ -44,8 +44,8 @@ Then, open the URL printed in your terminal (usually `http://localhost:3000`).
   - `N` (Neutral): Drift freely with friction.
   - `D` (Drive): Drive forward at standard speed.
 - **Steering / Driving Keys**:
-  - `W` / `▲ (Arrow Up)`: Accelerate (Throttle).
-  - `S` / `▼ (Arrow Down)`: Brake / Slow down (or Throttle reverse if in `R`).
+  - `W` / `▲ (Arrow Up)`: Gas / Accelerator (drives forward in D, drives backward in R).
+  - `S` / `▼ (Arrow Down)`: Foot Brake (slows the vehicle down in both gears).
   - `A` / `◄ (Arrow Left)`: Steer Left.
   - `D` / `► (Arrow Right)`: Steer Right.
 - **Gear Hotkeys**:

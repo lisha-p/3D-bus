@@ -145,11 +145,11 @@ export class Bus {
                 this.speed = Math.max(0, this.speed - this.friction * dt);
             }
         } else if (gear === 'R') {
-            // Reverse mode
-            if (keys.backward) {
+            // Reverse mode: W accelerates backward, S brakes
+            if (keys.forward) {
                 this.speed -= this.acceleration * dt;
-            } else if (keys.forward) {
-                // Foot brake (increases speed to 0, cannot go forward)
+            } else if (keys.backward) {
+                // Foot brake (increases speed back to 0, cannot go forward)
                 this.speed = Math.min(0, this.speed + this.braking * dt);
             } else {
                 // Friction coasting deceleration in reverse
