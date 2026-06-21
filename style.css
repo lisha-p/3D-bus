@@ -96,3 +96,49 @@ body, html {
     font-size: 20px;
 }
 
+/* Rearview Mirror Casing Overlay */
+#rearview-mirror-bezel {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 320px;
+    height: 120px;
+    border: 4px solid #161a24;
+    background: rgba(10, 12, 18, 0.15); /* Keep it empty so WebGL scissors behind it can shine */
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    z-index: 15;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 6px 12px;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    opacity: 1;
+}
+
+#rearview-mirror-bezel.hidden {
+    opacity: 0;
+    transform: translate(-50%, -160px); /* Smooth drop-down transition */
+}
+
+.mirror-header {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #00d2ff;
+    text-shadow: 0 0 5px rgba(0, 210, 255, 0.5);
+}
+
+.mirror-footer {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    color: #ff9f1c;
+    text-align: center;
+    text-shadow: 0 0 5px rgba(255, 159, 28, 0.5);
+    letter-spacing: 0.5px;
+}
+

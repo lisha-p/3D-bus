@@ -4,7 +4,7 @@ import { Controls } from './controls.js';
 import { Environment } from './environment.js';
 
 let scene, camera, renderer;
-let bus, environment, controls;
+let bus, environment, controls, backupCamera;
 let clock;
 
 function init() {
@@ -30,6 +30,9 @@ function init() {
     // 4. Instantiate Bus Physics & Controls
     bus = new Bus(scene);
     controls = new Controls();
+
+    // 5. Setup Backup Camera (with a wide aspect ratio matching our mirror)
+    backupCamera = new THREE.PerspectiveCamera(50, 312 / 112, 0.1, 500);
 
     // Enable cast/receive shadows on all parts of the bus group
     bus.mesh.traverse(child => {
@@ -90,7 +93,45 @@ function animate() {
     document.getElementById('hud-gear').textContent = controls.gear;
     document.getElementById('hud-camera').textContent = controls.cameraView.toUpperCase();
 
-    renderer.render(scene, camera);
+    // Render loop (Dual viewport scissoring if reversing)
+    if (controls.gear === 'R') {
+        // Show mirror bezel overlay
+        document.getElementById('rearview-mirror-bezel').classList.remove('hidden');
+
+        // Position backup camera on the rear roof of the bus, facing backward (increasing Z)
+        const rearCamX = bus.position.x;
+        const rearCamY = bus.position.y + 3.2; // height of bus
+        const rearCamZ = bus.position.z + 5.8; // back bumper offset
+        backupCamera.position.set(rearCamX, rearCamY, rearCamZ);
+        backupCamera.lookAt(rearCamX, rearCamY - 0.4, rearCamZ + 40.0); // gaze down the road behind the bus
+
+        // 1. Render primary camera viewport
+        renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+        renderer.setScissor(0, 0, window.innerWidth, window.innerHeight);
+        renderer.setScissorTest(false);
+        renderer.render(scene, camera);
+
+        // 2. Render rearview camera viewport (centered top mirror box)
+        const mirrorW = 312;
+        const mirrorH = 112;
+        const mirrorX = (window.innerWidth - mirrorW) / 2;
+        // WebGL Y coordinate starts from bottom (innerHeight - mirrorHeight - 16px CSS top margin - 4px border offset)
+        const mirrorY = window.innerHeight - mirrorH - 20;
+
+        renderer.setScissorTest(true);
+        renderer.setViewport(mirrorX, mirrorY, mirrorW, mirrorH);
+        renderer.setScissor(mirrorX, mirrorY, mirrorW, mirrorH);
+        renderer.render(scene, backupCamera);
+    } else {
+        // Hide mirror bezel overlay
+        document.getElementById('rearview-mirror-bezel').classList.add('hidden');
+
+        // Standard single view render
+        renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+        renderer.setScissor(0, 0, window.innerWidth, window.innerHeight);
+        renderer.setScissorTest(false);
+        renderer.render(scene, camera);
+    }
 }
 
 // Initialize on page load
